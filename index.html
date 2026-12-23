@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#170d22">
+<title>Our Little Love Book</title>
+<style>
+:root{--pink:#ff8fb3;--rose:#ff4f87;--cream:#fff2f6}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--cream);font-family:Georgia,serif;background:radial-gradient(circle at 20% 10%,#61304f 0,#28162f 36%,#100d1b 100%);overflow-x:hidden}
+main{position:relative;z-index:2;max-width:900px;margin:auto;padding:28px 18px 70px;text-align:center}
+h1{font-size:clamp(2.4rem,8vw,5rem);margin:25px 0 8px;color:#ffd9e6;text-shadow:0 0 24px #ff6b9e88}
+.sub{font-family:Arial,sans-serif;color:#f8c4d6;letter-spacing:.08em}
+.book{margin:32px auto 20px;max-width:680px;min-height:410px;padding:clamp(22px,5vw,48px);border:1px solid #ffc2d566;border-radius:22px;background:linear-gradient(145deg,#fff5f7,#ffe1eb);color:#632c49;box-shadow:0 20px 70px #0008,inset 0 0 35px #ffabc433;position:relative}
+.book:before{content:"";position:absolute;inset:10px;border:1px solid #d987a566;border-radius:15px;pointer-events:none}
+.page{display:none;position:relative;z-index:1;animation:appear .5s ease}
+.page.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.page h2{font-size:clamp(1.8rem,5vw,2.7rem);margin:12px 0;color:#a33d68}
+.page p{font-size:clamp(1.05rem,3vw,1.3rem);line-height:1.7;max-width:520px;margin:14px auto}
+.big-heart{font-size:76px;filter:drop-shadow(0 5px 12px #e85c8a66);animation:pulse 1.5s infinite}
+@keyframes pulse{50%{transform:scale(1.13)}}
+.photo{width:min(100%,330px);height:220px;object-fit:cover;border-radius:15px;border:5px solid white;box-shadow:0 8px 24px #873e5b33;display:none;margin:15px auto}
+.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:20px 0}
+button,.upload{border:0;border-radius:999px;padding:12px 22px;background:linear-gradient(120deg,#ff8fb3,#e94f88);color:white;font:bold 15px Arial;cursor:pointer;box-shadow:0 6px 18px #e94f8844}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary,.upload{background:#ffffff18;border:1px solid #ffc2d5aa;color:#ffe3ed}
+.tools{margin:28px auto 0;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font:14px Arial;color:#ffdce7}
+.tools label{display:inline-flex;align-items:center;gap:8px}
+input[type=file]{max-width:190px;font:12px Arial}
+.note{font:12px Arial;color:#e8b8ca;margin-top:12px}
+#effects{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.float-heart{position:absolute;bottom:-40px;color:#ff8fb3;opacity:0;animation:floatUp linear forwards;text-shadow:0 0 12px #ff6b9e}
+@keyframes floatUp{0%{transform:translateY(0) rotate(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-115vh) rotate(35deg);opacity:0}}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:3}
+footer{font:12px Arial;color:#dbaabd;margin-top:28px}
+@media(max-width:520px){.book{min-height:390px}.controls button{padding:11px 17px}}
+</style>
+</head>
+<body>
+<div id="effects"></div><canvas id="fireworks"></canvas>
+<main>
+  <div class="sub">A LITTLE BOOK MADE WITH LOVE</div>
+  <h1>Our Love Story <span aria-hidden="true">♥</span></h1>
+  <div class="sub">Every page has a little piece of my heart.</div>
+  <section class="book" aria-live="polite">
+    <article class="page active">
+      <div class="big-heart">♥</div>
+      <h2>To Someone Special</h2>
+      <p>This little book is a collection of smiles, memories, and the sweetest moments. Open it and turn the pages. 💗</p>
+    </article>
+    <article class="page">
+      <h2>My Favourite Feeling</h2>
+      <p>Some people make an ordinary day feel special. Thank you for bringing extra happiness into my world.</p>
+      <div class="big-heart">♡</div>
+    </article>
+    <article class="page">
+      <h2>A Moment to Keep</h2>
+      <img class="photo" id="photoPreview" alt="Your selected photo">
+      <p id="photoHint">Add a favourite photo using the photo picker below. It will appear right here.</p>
+    </article>
+    <article class="page">
+      <h2>A Promise</h2>
+      <p>May we keep choosing kindness, sharing laughter, cheering each other on, and making lovely memories—one day at a time.</p>
+      <div class="big-heart">💞</div>
+    </article>
+    <article class="page">
+      <div class="big-heart">💖</div>
+      <h2>The End? Never.</h2>
+      <p>Just the end of this little book—and the beginning of many more beautiful chapters.</p>
+      <p>Made with care, just for you.</p>
+    </article>
+  </section>
+  <div class="controls">
+    <button class="secondary" id="prev">← Previous</button>
+    <button id="next">Next page →</button>
+    <button class="secondary" id="celebrate">Celebrate ✨</button>
+  </div>
+  <section class="tools">
+    <label class="upload">Add your photo <input id="photoInput" type="file" accept="image/*" hidden></label>
+    <label class="upload">Choose music <input id="musicInput" type="file" accept="audio/*" hidden></label>
+    <button class="secondary" id="musicToggle">▶ Play music</button>
+  </section>
+  <div class="note">Choose a photo and an audio file from your device. Music starts only when you press Play.</div>
+  <audio id="music" loop></audio>
+  <footer>Tip: On a phone, tap Next page and Celebrate for the full effect. ♡</footer>
+</main>
+<script>
+const pages=[...document.querySelectorAll('.page')];let current=0;
+const prev=document.getElementById('prev'),next=document.getElementById('next');
+function showPage(){pages.forEach((p,i)=>p.classList.toggle('active',i===current));prev.disabled=current===0;next.disabled=current===pages.length-1}
+prev.onclick=()=>{if(current>0){current--;showPage()}};
+next.onclick=()=>{if(current<pages.length-1){current++;showPage();if(current===pages.length-1)fireworks()}};
+showPage();
+const photoInput=document.getElementById('photoInput'),photo=document.getElementById('photoPreview');
+photoInput.addEventListener('change',()=>{const f=photoInput.files[0];if(!f)return;photo.src=URL.createObjectURL(f);photo.style.display='block';document.getElementById('photoHint').style.display='none'});
+const audio=document.getElementById('music'),musicInput=document.getElementById('musicInput'),toggle=document.getElementById('musicToggle');
+musicInput.addEventListener('change',()=>{const f=musicInput.files[0];if(!f)return;audio.src=URL.createObjectURL(f);toggle.textContent='▶ Play music';});
+toggle.onclick=async()=>{if(!audio.src){musicInput.click();return}if(audio.paused){try{await audio.play();toggle.textContent='Ⅱ Pause music'}catch(e){toggle.textContent='▶ Play music'}}else{audio.pause();toggle.textContent='▶ Play music'}};
+const effects=document.getElementById('effects');
+function heart(){const h=document.createElement('span');h.className='float-heart';h.textContent=['♥','♡','💗','💕'][Math.floor(Math.random()*4)];h.style.left=Math.random()*100+'vw';h.style.fontSize=(16+Math.random()*27)+'px';h.style.animationDuration=(5+Math.random()*5)+'s';effects.appendChild(h);setTimeout(()=>h.remove(),10500)}
+setInterval(heart,650);
+const canvas=document.getElementById('fireworks'),ctx=canvas.getContext('2d');let particles=[];
+function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+addEventListener('resize',resize);resize();
+function fireworks(){for(let k=0;k<5;k++){const x=innerWidth*(.18+Math.random()*.64),y=innerHeight*(.15+Math.random()*.45);for(let i=0;i<55;i++){const a=Math.PI*2*i/55,s=1.5+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:70+Math.random()*25,max:95,hue:330+Math.random()*45})}}}
+function frame(){ctx.clearRect(0,0,innerWidth,innerHeight);particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.vx*=.99;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=`hsl(${p.hue},100%,75%)`;ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(frame)}
+frame();document.getElementById('celebrate').onclick=fireworks;
+</script>
+</body>
+</html>
